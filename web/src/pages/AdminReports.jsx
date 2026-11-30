@@ -126,7 +126,7 @@ export default function AdminReports() {
                       </span>
                     </div>
                     <div className="h-2.5 rounded-full bg-surface-2" aria-hidden="true">
-                      <div className="h-full rounded-full bg-teal" style={{ width: `${(s.points / maxStage) * 100}%` }} />
+                      <div className="h-full rounded-full bg-brand" style={{ width: `${(s.points / maxStage) * 100}%` }} />
                     </div>
                   </li>
                 ))}

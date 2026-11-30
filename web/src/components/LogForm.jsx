@@ -128,7 +128,7 @@ export function LogForm({ stages, userId, workDate, onSaved }) {
         </div>
       </div>
 
-      <div aria-live="polite" className="rounded-2xl bg-surface-2 p-4">
+      <div aria-live="polite" className="carton rounded-2xl bg-surface-2 p-4">
         {stage && n > 0 ? (
           <p className="text-center">
             <span className="tabular text-muted">

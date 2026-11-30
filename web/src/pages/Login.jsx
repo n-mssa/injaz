@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { digitsOnly } from '../format.js';
-import { useAuth } from '../App.jsx';
+import { useAuth, FactoryMark } from '../App.jsx';
 import { Button, Card, ErrorBox, Field, Input } from '../components/ui.jsx';
 
 // Demo accounts only. Remove this list before real use.
@@ -32,7 +32,8 @@ export default function Login() {
   };
 
   return (
-    <main id="main" className="grid min-h-dvh place-items-center px-4 py-10">
+    <main id="main" className="brand-glow grid min-h-dvh place-items-center px-4 py-10">
+      <div className="brand-stripe fixed inset-x-0 top-0 h-1.5" aria-hidden="true" />
       <div className="w-full max-w-sm animate-rise">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <div className="rounded-3xl bg-white px-6 py-4 shadow-sm ring-1 ring-border">
@@ -98,6 +99,10 @@ export default function Login() {
             ))}
           </div>
         </div>
+        <footer className="mt-10 flex flex-col items-center gap-2 text-xs text-muted">
+          <span>نظام متابعة الإنتاج لـ</span>
+          <FactoryMark height={36} />
+        </footer>
       </div>
     </main>
   );

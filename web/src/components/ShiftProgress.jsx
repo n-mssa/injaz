@@ -10,7 +10,7 @@ export function ShiftProgress({ summary }) {
         ? 'ابدأ بتسجيل أول إنتاج لك اليوم'
         : `باقي ${fmt(remaining)} ${pointsWord(remaining)} (≈ ${fmtMinutes(remaining)}) للوصول للهدف`;
   return (
-    <Card className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+    <Card className={`flex flex-col items-center gap-5 sm:flex-row sm:items-center ${percent >= 100 ? 'celebrate' : ''}`}>
       <ProgressRing points={points} target={target} size={190} />
       <div className="flex w-full flex-1 flex-col gap-4">
         <p className={`text-lg font-semibold ${percent >= 100 ? 'text-success' : ''}`}>{message}</p>

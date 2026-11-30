@@ -4,7 +4,7 @@ Manual work tracking by points. **1 point = 1 minute of expected work**, so an 8
 The admin defines production stages (سيليكون يدوي، تغرية، تكسير علبة …) and how many points one unit/box is worth.
 Workers log how many units they finished per stage, and the app shows their points against the shift target.
 
-Arabic-first, right-to-left, Alexandria font, navy + teal brand colors from the Injaz logo, works on phones, tablets and desktop, light and dark mode.
+Arabic-first, right-to-left, Alexandria font, warm coral + slate theme from the National Factory logo (Injaz logo as the app mark), works on phones, tablets and desktop, light and dark mode.
 
 > Demo data only. The database is seeded with demo accounts (marked تجريبي). No real users are included.
 
@@ -85,3 +85,4 @@ visible keyboard focus, `prefers-reduced-motion` and `prefers-color-scheme` supp
 - Replace the demo accounts with real ones (and remove the demo buttons in `web/src/pages/Login.jsx`).
 - Set the real points per stage (only تغرية = 4 came from the brief; the others are placeholders).
 - Back up `data/injaz.db` regularly.
+- Theme colors live in one place: `web/src/styles.css` (light and dark).

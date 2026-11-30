@@ -78,7 +78,8 @@ export default function AdminToday() {
 
 function Kpi({ label, value, hint }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-4">
+      <div className="brand-stripe absolute inset-x-0 top-0 h-1" aria-hidden="true" />
       <dt className="text-sm text-muted">
         {label}
         {hint && <span className="block text-xs">{hint}</span>}

@@ -154,7 +154,7 @@ export function ErrorBox({ children }) {
 
 /* ---------- Progress ---------- */
 const toneColor = (p) =>
-  ({ met: 'var(--c-success)', close: 'var(--c-accent)', behind: 'var(--c-teal)' })[statusFor(p)];
+  ({ met: 'var(--c-success)', close: 'var(--c-accent)', behind: 'var(--c-slate)' })[statusFor(p)];
 
 export function ProgressRing({ points, target, size = 200 }) {
   const percent = target ? (points / target) * 100 : 0;

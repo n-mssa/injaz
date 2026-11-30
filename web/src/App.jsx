@@ -108,6 +108,7 @@ function Shell({ nav, children }) {
   return (
     <div className="min-h-dvh pb-24 md:pb-8">
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
+        <div className="brand-stripe h-1" aria-hidden="true" />
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Logo />
@@ -137,7 +138,8 @@ function Shell({ nav, children }) {
               </ul>
             </nav>
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <FactoryMark className="hidden lg:block" />
             <span className="hidden text-sm text-muted sm:inline">{user.name}</span>
             <Button variant="outline" size="sm" onClick={logout}>
               خروج
@@ -186,6 +188,15 @@ export function Logo({ size = 40 }) {
   return (
     <span className="grid shrink-0 place-items-center rounded-xl bg-white shadow-sm ring-1 ring-border" style={{ width: size, height: size }}>
       <img src="/logo-icon.png" alt="" width={size - 6} height={size - 6} />
+    </span>
+  );
+}
+
+/** The company brand (National Factory for Paper Bags and Carton Boxes). */
+export function FactoryMark({ className = '', height = 28 }) {
+  return (
+    <span className={`rounded-lg bg-white px-2 py-1 ring-1 ring-border ${className}`}>
+      <img src="/national-factory.png" alt="المصنع الوطني للأكياس الورقية وعلب الكرتون" style={{ height }} className="w-auto" />
     </span>
   );
 }

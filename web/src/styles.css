@@ -7,53 +7,61 @@
 /*
   Design tokens. Components use only these semantic names (bg-surface, text-muted,
   bg-primary ...), never raw palette colors, so the theme can change in one place.
-  Navy = brand/actions, teal = progress, amber = attention, green/red = target met / missed.
+  Coral = brand/actions, slate = progress, amber = attention, green/red = target met / missed.
 */
 :root {
-  /* Brand: navy #0B3C6E + teal #12A99A from the Injaz logo */
-  --c-bg: #f4f6f9;
+  /*
+    Brand: coral orange #DE7256 + slate teal #3F6B73 from the National Factory logo.
+    Warm "paper" neutrals echo paper bags and carton. Actions use a deeper coral
+    (#B84A2A) so white button text passes WCAG AA; the bright coral is decorative only.
+  */
+  --c-bg: #fbf6f2;
   --c-surface: #ffffff;
-  --c-surface-2: #eef2f7;
-  --c-border: #d8e0ea;
-  --c-text: #0f1d2e;
-  --c-muted: #55657a;
-  --c-primary: #0b3c6e;
-  --c-primary-hover: #082d53;
-  --c-primary-soft: #dde8f4;
+  --c-surface-2: #f6ece5;
+  --c-border: #ecdcd1;
+  --c-text: #1f2a2d;
+  --c-muted: #5f6b6d;
+  --c-primary: #b84a2a;
+  --c-primary-hover: #9e3f23;
+  --c-primary-soft: #fbe3da;
   --c-on-primary: #ffffff;
-  --c-teal: #12a99a;
-  --c-teal-soft: #d3f2ee;
+  --c-brand: #de7256;
+  --c-brand-2: #f2a65a;
+  --c-slate: #3f6b73;
+  --c-slate-soft: #dcebed;
   --c-accent: #b45309;
   --c-accent-soft: #fdecc8;
   --c-success: #15803d;
   --c-success-soft: #dcfce7;
   --c-danger: #b91c1c;
   --c-danger-soft: #fee2e2;
-  --c-ring: #12a99a;
+  --c-ring: #de7256;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-bg: #0a1422;
-    --c-surface: #101d2e;
-    --c-surface-2: #172840;
-    --c-border: #243a56;
-    --c-text: #e6edf5;
-    --c-muted: #9aadc4;
-    --c-primary: #3fd0c0;
-    --c-primary-hover: #6fe0d3;
-    --c-primary-soft: #123c4a;
-    --c-on-primary: #04221f;
-    --c-teal: #2cc4b3;
-    --c-teal-soft: #0f3a3a;
+    --c-bg: #17120f;
+    --c-surface: #211a16;
+    --c-surface-2: #2c231e;
+    --c-border: #3d312a;
+    --c-text: #f3ebe5;
+    --c-muted: #b9a89d;
+    --c-primary: #f08a6a;
+    --c-primary-hover: #f6a68c;
+    --c-primary-soft: #4a2618;
+    --c-on-primary: #2a0f05;
+    --c-brand: #f08a6a;
+    --c-brand-2: #f5b56f;
+    --c-slate: #7fb3bb;
+    --c-slate-soft: #1f3a3e;
     --c-accent: #fbbf24;
     --c-accent-soft: #3d2d0c;
     --c-success: #4ade80;
     --c-success-soft: #123620;
     --c-danger: #f87171;
     --c-danger-soft: #3f1515;
-    --c-ring: #3fd0c0;
+    --c-ring: #f08a6a;
     color-scheme: dark;
   }
 }
@@ -70,8 +78,10 @@
   --color-primary-hover: var(--c-primary-hover);
   --color-primary-soft: var(--c-primary-soft);
   --color-on-primary: var(--c-on-primary);
-  --color-teal: var(--c-teal);
-  --color-teal-soft: var(--c-teal-soft);
+  --color-brand: var(--c-brand);
+  --color-brand-2: var(--c-brand-2);
+  --color-slate: var(--c-slate);
+  --color-slate-soft: var(--c-slate-soft);
   --color-accent: var(--c-accent);
   --color-accent-soft: var(--c-accent-soft);
   --color-success: var(--c-success);
@@ -110,6 +120,29 @@
   input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type='number'] { -moz-appearance: textfield; }
   dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+}
+
+/* Signature touches */
+@layer components {
+  /* Coral to sunset to slate stripe, like a strip of packing tape */
+  .brand-stripe {
+    background: linear-gradient(90deg, var(--c-slate), var(--c-brand) 55%, var(--c-brand-2));
+  }
+  /* Warm glow behind the login card */
+  .brand-glow {
+    background:
+      radial-gradient(40rem 28rem at 85% -10%, color-mix(in srgb, var(--c-brand) 22%, transparent), transparent 70%),
+      radial-gradient(36rem 26rem at 0% 110%, color-mix(in srgb, var(--c-slate) 16%, transparent), transparent 70%),
+      var(--c-bg);
+  }
+  /* Faint corrugated-carton texture */
+  .carton {
+    background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-brand) 6%, transparent) 0 2px, transparent 2px 10px);
+  }
+  .celebrate {
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--c-success) 14%, var(--c-surface)), var(--c-surface) 60%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

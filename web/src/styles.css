@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@import '@fontsource/alexandria/400.css';
+@import '@fontsource/alexandria/500.css';
+@import '@fontsource/alexandria/600.css';
+@import '@fontsource/alexandria/700.css';
+
+/*
+  Design tokens. Components use only these semantic names (bg-surface, text-muted,
+  bg-primary ...), never raw palette colors, so the theme can change in one place.
+  Navy = brand/actions, teal = progress, amber = attention, green/red = target met / missed.
+*/
+:root {
+  /* Brand: navy #0B3C6E + teal #12A99A from the Injaz logo */
+  --c-bg: #f4f6f9;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef2f7;
+  --c-border: #d8e0ea;
+  --c-text: #0f1d2e;
+  --c-muted: #55657a;
+  --c-primary: #0b3c6e;
+  --c-primary-hover: #082d53;
+  --c-primary-soft: #dde8f4;
+  --c-on-primary: #ffffff;
+  --c-teal: #12a99a;
+  --c-teal-soft: #d3f2ee;
+  --c-accent: #b45309;
+  --c-accent-soft: #fdecc8;
+  --c-success: #15803d;
+  --c-success-soft: #dcfce7;
+  --c-danger: #b91c1c;
+  --c-danger-soft: #fee2e2;
+  --c-ring: #12a99a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #0a1422;
+    --c-surface: #101d2e;
+    --c-surface-2: #172840;
+    --c-border: #243a56;
+    --c-text: #e6edf5;
+    --c-muted: #9aadc4;
+    --c-primary: #3fd0c0;
+    --c-primary-hover: #6fe0d3;
+    --c-primary-soft: #123c4a;
+    --c-on-primary: #04221f;
+    --c-teal: #2cc4b3;
+    --c-teal-soft: #0f3a3a;
+    --c-accent: #fbbf24;
+    --c-accent-soft: #3d2d0c;
+    --c-success: #4ade80;
+    --c-success-soft: #123620;
+    --c-danger: #f87171;
+    --c-danger-soft: #3f1515;
+    --c-ring: #3fd0c0;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Alexandria', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-border: var(--c-border);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-on-primary: var(--c-on-primary);
+  --color-teal: var(--c-teal);
+  --color-teal-soft: var(--c-teal-soft);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-success: var(--c-success);
+  --color-success-soft: var(--c-success-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-ring: var(--c-ring);
+  --animate-rise: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    min-height: 100dvh;
+  }
+  /* Visible keyboard focus everywhere, invisible for mouse clicks */
+  :focus-visible {
+    outline: 3px solid var(--c-ring);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='number'] { -moz-appearance: textfield; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

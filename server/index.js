@@ -8,10 +8,15 @@ import { seed, DEMO_USERS } from './seed.js';
 const PORT = Number(process.env.PORT || 3001);
 const db = openDb();
 
-if (db.prepare('SELECT COUNT(*) AS n FROM users').get().n === 0) {
+const count = (sql) => db.prepare(sql).get().n;
+const onlyDemo =
+  count("SELECT COUNT(*) AS n FROM employees WHERE name NOT LIKE '%تجريبي%'") === 0 &&
+  count('SELECT COUNT(*) AS n FROM entries') === 0;
+if (count('SELECT COUNT(*) AS n FROM users') === 0 || (onlyDemo && count('SELECT COUNT(*) AS n FROM teams') === 0)) {
+  // First run, or an upgraded demo database: load the demo employees, groups and history.
   seed(db);
-  console.log('First run: loaded demo data. Demo logins:');
-  for (const u of DEMO_USERS) console.log(`  ${u.role.padEnd(6)} ${u.username.padEnd(8)} PIN ${u.pin}`);
+  console.log('Loaded demo data. Demo logins:');
+  for (const u of DEMO_USERS) console.log(`  ${u.role.padEnd(10)} ${u.username.padEnd(10)} PIN ${u.pin}`);
 }
 
 const app = createApp(db);

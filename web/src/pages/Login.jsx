@@ -7,8 +7,7 @@ import { Button, Card, ErrorBox, Field, Input } from '../components/ui.jsx';
 // Demo accounts only. Remove this list before real use.
 const DEMO = [
   { label: 'المدير', username: 'admin', pin: '1234' },
-  { label: 'أحمد', username: 'ahmed', pin: '1111' },
-  { label: 'سارة', username: 'sara', pin: '3333' }
+  { label: 'المشرف', username: 'supervisor', pin: '5555' }
 ];
 
 export default function Login() {
@@ -40,7 +39,7 @@ export default function Login() {
             <img src="/logo-full.webp" alt="" width="260" height="109" />
           </div>
           <h1 className="sr-only">إنجاز</h1>
-          <p className="text-muted">سجّل إنتاجك، وتابع نقاطك نحو هدف الوردية</p>
+          <p className="text-muted">سجّل إنتاج كل مجموعة، وتابع نقاطها نحو هدف الوردية</p>
         </div>
         <Card>
           <form onSubmit={submit} className="flex flex-col gap-4" noValidate>

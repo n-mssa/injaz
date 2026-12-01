@@ -7,10 +7,18 @@ import { localDate, addDays } from './dates.js';
 
 export const DEMO_USERS = [
   { name: 'مدير تجريبي', username: 'admin', pin: '1234', role: 'admin' },
-  { name: 'أحمد (تجريبي)', username: 'ahmed', pin: '1111', role: 'worker' },
-  { name: 'محمد (تجريبي)', username: 'mohamed', pin: '2222', role: 'worker' },
-  { name: 'سارة (تجريبي)', username: 'sara', pin: '3333', role: 'worker' },
-  { name: 'منى (تجريبي)', username: 'mona', pin: '4444', role: 'worker', daily_target: 240 }
+  { name: 'مشرف تجريبي', username: 'supervisor', pin: '5555', role: 'supervisor' }
+];
+
+export const DEMO_EMPLOYEES = [
+  'أحمد', 'محمد', 'سارة', 'منى', 'خالد', 'ليلى', 'يوسف', 'هدى'
+].map((n, i) => ({ name: `${n} (تجريبي)`, daily_target: i === 3 ? 240 : null }));
+
+// index lists into DEMO_EMPLOYEES
+export const DEMO_TEAMS = [
+  { name: 'مجموعة أ', members: [0, 1, 2] },
+  { name: 'مجموعة ب', members: [3, 4, 5] },
+  { name: 'مجموعة ج', members: [6, 7] }
 ];
 
 // Points per unit are placeholders except تغرية = 4 (from the brief). Edit them in the admin page.
@@ -22,33 +30,49 @@ export const DEMO_STAGES = [
 
 export function seed(db, { withHistory = true } = {}) {
   tx(db, () => {
-    const insUser = db.prepare(
-      'INSERT INTO users (name, username, pin_hash, role, daily_target) VALUES (?, ?, ?, ?, ?)'
-    );
-    for (const u of DEMO_USERS) insUser.run(u.name, u.username, hashPin(u.pin), u.role, u.daily_target ?? null);
+    const insUser = db.prepare('INSERT OR IGNORE INTO users (name, username, pin_hash, role) VALUES (?, ?, ?, ?)');
+    for (const u of DEMO_USERS) insUser.run(u.name, u.username, hashPin(u.pin), u.role);
 
-    const insStage = db.prepare(
-      'INSERT INTO stages (name, points_per_unit, unit_label, sort_order) VALUES (?, ?, ?, ?)'
-    );
-    DEMO_STAGES.forEach((s, i) => insStage.run(s.name, s.points_per_unit, s.unit_label, i + 1));
+    const insEmp = db.prepare('INSERT OR IGNORE INTO employees (name, daily_target) VALUES (?, ?)');
+    for (const e of DEMO_EMPLOYEES) insEmp.run(e.name, e.daily_target);
+    const empId = (i) => db.prepare('SELECT id FROM employees WHERE name = ?').get(DEMO_EMPLOYEES[i].name).id;
+
+    const insTeam = db.prepare('INSERT OR IGNORE INTO teams (name) VALUES (?)');
+    const insTM = db.prepare('INSERT OR IGNORE INTO team_members (team_id, employee_id) VALUES (?, ?)');
+    for (const t of DEMO_TEAMS) {
+      insTeam.run(t.name);
+      const tid = db.prepare('SELECT id FROM teams WHERE name = ?').get(t.name).id;
+      t.members.forEach((m) => insTM.run(tid, empId(m)));
+    }
+
+    if (!db.prepare('SELECT COUNT(*) AS n FROM stages').get().n) {
+      const insStage = db.prepare('INSERT INTO stages (name, points_per_unit, unit_label, sort_order) VALUES (?, ?, ?, ?)');
+      DEMO_STAGES.forEach((s, i) => insStage.run(s.name, s.points_per_unit, s.unit_label, i + 1));
+    }
 
     if (!withHistory) return;
     // A few past shifts so the reports have something to show.
-    const workers = db.prepare("SELECT id, daily_target FROM users WHERE role = 'worker'").all();
-    const stages = db.prepare('SELECT id, points_per_unit FROM stages').all();
+    const stages = db.prepare('SELECT id, points_per_unit FROM stages WHERE active = 1').all();
+    const admin = db.prepare("SELECT id FROM users WHERE role = 'admin' ORDER BY id").get();
     const insEntry = db.prepare(
-      'INSERT INTO entries (user_id, stage_id, quantity, points_per_unit, points, work_date, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO entries (stage_id, quantity, points_per_unit, points, work_date, team_id, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    let r = 7; // deterministic pseudo-random
-    const rand = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    const insMember = db.prepare('INSERT INTO entry_members (entry_id, employee_id, share) VALUES (?, ?, ?)');
+    let r = 11; // deterministic pseudo-random
+    const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
     const today = localDate();
     for (let back = 6; back >= 1; back--) {
       const date = addDays(today, -back);
-      for (const w of workers) {
-        let goal = (w.daily_target ?? 480) * (0.7 + rand() * 0.45);
+      for (const t of DEMO_TEAMS) {
+        const tid = db.prepare('SELECT id FROM teams WHERE name = ?').get(t.name).id;
+        const ids = t.members.map(empId);
+        const target = t.members.reduce((a, m) => a + (DEMO_EMPLOYEES[m].daily_target ?? 480), 0);
+        const goal = target * (0.75 + rand() * 0.4);
         for (const s of stages) {
-          const qty = Math.max(1, Math.round((goal / stages.length) / s.points_per_unit));
-          insEntry.run(w.id, s.id, qty, s.points_per_unit, qty * s.points_per_unit, date, w.id);
+          const qty = Math.max(1, Math.round(goal / stages.length / s.points_per_unit));
+          const pts = qty * s.points_per_unit;
+          const e = insEntry.run(s.id, qty, s.points_per_unit, pts, date, tid, admin.id);
+          ids.forEach((id) => insMember.run(e.lastInsertRowid, id, pts / ids.length));
         }
       }
     }
@@ -63,6 +87,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   } else {
     seed(db);
     console.log(`Demo data written to ${DEFAULT_DB_PATH}`);
-    for (const u of DEMO_USERS) console.log(`  ${u.role.padEnd(6)} ${u.username.padEnd(8)} PIN ${u.pin}`);
+    for (const u of DEMO_USERS) console.log(`  ${u.role.padEnd(10)} ${u.username.padEnd(10)} PIN ${u.pin}`);
   }
 }

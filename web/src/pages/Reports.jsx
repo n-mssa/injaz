@@ -18,7 +18,8 @@ export default function AdminReports() {
   const [range, setRange] = useState(presets()[1]);
   const [exporting, setExporting] = useState(false);
   const report = useAsync(() => api(`/reports?from=${range.from}&to=${range.to}`), [range.from, range.to]);
-  const workers = (report.data?.workers || []).filter((w) => w.days_worked > 0 || w.active);
+  const groups = report.data?.groups || [];
+  const employees = report.data?.employees || [];
   const stages = report.data?.stages || [];
   const maxStage = Math.max(1, ...stages.map((s) => s.points));
 
@@ -37,7 +38,7 @@ export default function AdminReports() {
     <>
       <PageHeader
         title="التقارير"
-        subtitle="الهدف يُحسب على الأيام التي سجّل فيها العامل فقط، فلا تُحسب أيام الإجازة ضده."
+        subtitle="الهدف يُحسب على الأيام التي عمل فيها كل شخص فقط، فلا تُحسب أيام الإجازة ضده."
         actions={<Button variant="outline" onClick={exportCsv} loading={exporting}>تنزيل Excel (CSV)</Button>}
       />
 
@@ -69,47 +70,37 @@ export default function AdminReports() {
 
       {report.data && (
         <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <Card className="overflow-hidden p-0 sm:p-0">
-            <h2 className="p-4 text-lg font-bold sm:px-6">أداء العمال</h2>
-            {!workers.length ? (
-              <EmptyState icon="📈" title="لا توجد بيانات في هذه الفترة" />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[40rem] text-start text-sm">
-                  <caption className="sr-only">أداء العمال من {range.from} إلى {range.to}</caption>
-                  <thead className="bg-surface-2 text-muted">
-                    <tr>
-                      {['العامل', 'أيام العمل', 'أيام تحقيق الهدف', 'النقاط', 'الهدف', 'متوسط اليوم', 'الإنجاز'].map((h) => (
-                        <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {workers.map((w) => (
-                      <tr key={w.user_id}>
-                        <th scope="row" className="whitespace-nowrap px-4 py-3 text-start font-semibold">{w.name}</th>
-                        <td className="tabular px-4 py-3">{fmt(w.days_worked)}</td>
-                        <td className="tabular px-4 py-3">{fmt(w.days_met)}</td>
-                        <td className="tabular px-4 py-3 font-bold">{fmt(w.points)}</td>
-                        <td className="tabular px-4 py-3 text-muted">{fmt(w.target)}</td>
-                        <td className="tabular px-4 py-3">{fmt(w.avg_per_day)}</td>
-                        <td className="px-4 py-3">
-                          {w.percent == null ? (
-                            <span className="text-muted">—</span>
-                          ) : (
-                            <span className="flex items-center gap-2 whitespace-nowrap">
-                              <span className="tabular font-bold">{fmt(w.percent)}٪</span>
-                              <StatusBadge percent={w.percent} />
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
+          <div className="flex flex-col gap-6">
+            <ReportTable
+              title="أداء المجموعات"
+              caption={`أداء المجموعات من ${range.from} إلى ${range.to}`}
+              empty="لا يوجد إنتاج في هذه الفترة"
+              heads={['المجموعة', 'أيام العمل', 'أيام تحقيق الهدف', 'النقاط', 'الهدف', 'الإنجاز']}
+              rows={groups.map((g) => ({
+                key: g.key,
+                cells: [
+                  <span key="n">
+                    <span className="block font-semibold">{g.label}</span>
+                    <span className="block text-xs font-normal text-muted">{g.members.map((m) => m.name).join('، ')}</span>
+                  </span>,
+                  fmt(g.days), fmt(g.days_met), <b key="p">{fmt(g.points)}</b>, fmt(g.target)
+                ],
+                percent: g.percent
+              }))}
+            />
+            <ReportTable
+              title="نصيب كل عامل"
+              note="نقاط العامل = نصيب متساوٍ من إنتاج كل مجموعة عمل فيها."
+              caption="نصيب كل عامل"
+              empty="لا توجد بيانات"
+              heads={['العامل', 'أيام العمل', 'النقاط', 'الهدف', 'متوسط اليوم', 'الإنجاز']}
+              rows={employees.map((e) => ({
+                key: e.id,
+                cells: [<span key="n" className="font-semibold">{e.name}</span>, fmt(e.days_worked), <b key="p">{fmt(e.points)}</b>, fmt(e.target), fmt(e.avg_per_day)],
+                percent: e.percent
+              }))}
+            />
+          </div>
 
           <Card>
             <h2 className="mb-4 text-lg font-bold">الإنتاج حسب المرحلة</h2>
@@ -136,5 +127,55 @@ export default function AdminReports() {
         </div>
       )}
     </>
+  );
+}
+
+function ReportTable({ title, note, caption, empty, heads, rows }) {
+  return (
+    <Card className="overflow-hidden p-0 sm:p-0">
+      <div className="p-4 sm:px-6">
+        <h2 className="text-lg font-bold">{title}</h2>
+        {note && <p className="text-sm text-muted">{note}</p>}
+      </div>
+      {!rows.length ? (
+        <EmptyState icon="📈" title={empty} />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-start text-sm">
+            <caption className="sr-only">{caption}</caption>
+            <thead className="bg-surface-2 text-muted">
+              <tr>
+                {heads.map((h) => (
+                  <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {rows.map((r) => (
+                <tr key={r.key}>
+                  {r.cells.map((c, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row" className="px-4 py-3 text-start font-normal">{c}</th>
+                    ) : (
+                      <td key={i} className="tabular whitespace-nowrap px-4 py-3">{c}</td>
+                    )
+                  )}
+                  <td className="px-4 py-3">
+                    {r.percent == null ? (
+                      <span className="text-muted">—</span>
+                    ) : (
+                      <span className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="tabular font-bold">{fmt(r.percent)}٪</span>
+                        <StatusBadge percent={r.percent} />
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }

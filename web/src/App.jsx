@@ -3,12 +3,11 @@ import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { api, getToken, setToken, setUnauthorizedHandler } from './api.js';
 import { Button, Spinner, ToastProvider } from './components/ui.jsx';
 import Login from './pages/Login.jsx';
-import WorkerHome from './pages/WorkerHome.jsx';
-import AdminToday from './pages/AdminToday.jsx';
-import AdminStages from './pages/AdminStages.jsx';
-import AdminUsers from './pages/AdminUsers.jsx';
-import AdminReports from './pages/AdminReports.jsx';
-import AdminSettings from './pages/AdminSettings.jsx';
+import Today from './pages/Today.jsx';
+import Stages from './pages/Stages.jsx';
+import Employees from './pages/Employees.jsx';
+import Reports from './pages/Reports.jsx';
+import Settings from './pages/Settings.jsx';
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -33,7 +32,7 @@ export default function App() {
   const login = (token, u) => {
     setToken(token);
     setUser(u);
-    navigate(u.role === 'admin' ? '/admin' : '/', { replace: true });
+    navigate('/', { replace: true });
   };
   const logout = async () => {
     await api('/logout', { method: 'POST' }).catch(() => {});
@@ -60,44 +59,34 @@ export default function App() {
         </a>
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-          <Route
-            path="/"
-            element={
-              !user ? <Navigate to="/login" replace /> : user.role === 'admin' ? <Navigate to="/admin" replace /> : (
-                <Shell>
-                  <WorkerHome />
-                </Shell>
-              )
-            }
-          />
-          <Route path="/admin/*" element={<AdminArea user={user} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/*" element={user ? <Area user={user} /> : <Navigate to="/login" replace />} />
         </Routes>
       </ToastProvider>
     </AuthCtx.Provider>
   );
 }
 
-const ADMIN_NAV = [
-  { to: '/admin', label: 'لوحة اليوم', icon: '📊', end: true },
-  { to: '/admin/stages', label: 'المراحل والنقاط', short: 'المراحل', icon: '🧩' },
-  { to: '/admin/users', label: 'العمال', icon: '👷' },
-  { to: '/admin/reports', label: 'التقارير', icon: '📈' },
-  { to: '/admin/settings', label: 'الإعدادات', icon: '⚙️' }
+const NAV = [
+  { to: '/', label: 'لوحة اليوم', short: 'اليوم', icon: '📊', end: true },
+  { to: '/stages', label: 'المراحل والنقاط', short: 'المراحل', icon: '🧩', admin: true },
+  { to: '/employees', label: 'العمال والمجموعات', short: 'العمال', icon: '👷', admin: true },
+  { to: '/reports', label: 'التقارير', icon: '📈' },
+  { to: '/settings', label: 'الإعدادات', icon: '⚙️', admin: true }
 ];
 
-function AdminArea({ user }) {
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== 'admin') return <Navigate to="/" replace />;
+function Area({ user }) {
+  const isAdmin = user.role === 'admin';
+  const nav = NAV.filter((n) => isAdmin || !n.admin);
+  const adminOnly = (el) => (isAdmin ? el : <Navigate to="/" replace />);
   return (
-    <Shell nav={ADMIN_NAV}>
+    <Shell nav={nav}>
       <Routes>
-        <Route index element={<AdminToday />} />
-        <Route path="stages" element={<AdminStages />} />
-        <Route path="users" element={<AdminUsers />} />
-        <Route path="reports" element={<AdminReports />} />
-        <Route path="settings" element={<AdminSettings />} />
-        <Route path="*" element={<Navigate to="/admin" replace />} />
+        <Route index element={<Today />} />
+        <Route path="stages" element={adminOnly(<Stages />)} />
+        <Route path="employees" element={adminOnly(<Employees />)} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={adminOnly(<Settings />)} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>
   );
@@ -140,7 +129,9 @@ function Shell({ nav, children }) {
           )}
           <div className="flex items-center gap-3">
             <FactoryMark className="hidden lg:block" />
-            <span className="hidden text-sm text-muted sm:inline">{user.name}</span>
+            <span className="hidden text-sm text-muted sm:inline">
+              {user.name} · {user.role === 'admin' ? 'مدير' : 'مشرف'}
+            </span>
             <Button variant="outline" size="sm" onClick={logout}>
               خروج
             </Button>
@@ -157,7 +148,7 @@ function Shell({ nav, children }) {
           className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur md:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <ul className="grid grid-cols-5">
+          <ul className="grid" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
             {nav.map((n) => (
               <li key={n.to}>
                 <NavLink

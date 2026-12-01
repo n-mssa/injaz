@@ -1,8 +1,9 @@
 # إنجاز · Injaz
 
 Manual work tracking by points. **1 point = 1 minute of expected work**, so an 8-hour shift targets **480 points**.
-The admin defines production stages (سيليكون يدوي، تغرية، تكسير علبة …) and how many points one unit/box is worth.
-Workers log how many units they finished per stage, and the app shows their points against the shift target.
+Work is done **in groups**. A manager or supervisor logs each production record by picking the employees who worked
+together, the stage (سيليكون يدوي، تغرية، تكسير علبة …) and how many units the group finished. The app adds up the group's
+points and compares them with the group's target.
 
 Arabic-first, right-to-left, Alexandria font, warm coral + slate theme from the National Factory logo (Injaz logo as the app mark), works on phones, tablets and desktop, light and dark mode.
 
@@ -29,36 +30,40 @@ Windows may ask to allow Node through the firewall the first time.
 
 ### Demo accounts
 
-| Role   | Username  | PIN  | Note                         |
-|--------|-----------|------|------------------------------|
-| Admin  | `admin`   | 1234 |                              |
-| Worker | `ahmed`   | 1111 |                              |
-| Worker | `mohamed` | 2222 |                              |
-| Worker | `sara`    | 3333 |                              |
-| Worker | `mona`    | 4444 | part-time, own target of 240 |
+| Role       | Username     | PIN  | Can do                                         |
+|------------|--------------|------|------------------------------------------------|
+| Admin      | `admin`      | 1234 | everything                                     |
+| Supervisor | `supervisor` | 5555 | log group production, see the board and reports |
+
+Employees don't log in. The demo has 8 employees (marked تجريبي) in three saved groups (مجموعة أ، ب، ج);
+منى is part-time with her own target of 240.
 
 `npm run seed` wipes the database and reloads the demo data. The data lives in `data/injaz.db` (set `INJAZ_DB` to move it).
 
 ## How it works
 
-| Page (admin) | What it does |
-|---|---|
-| **لوحة اليوم** (Today) | Every worker's points vs. target for a day, with KPIs. Click a worker to see their entries, delete mistakes, or log on their behalf (for workers without a phone). Browse past days with the arrows/date picker. |
-| **المراحل والنقاط** (Stages) | Add, edit, reorder, enable/disable stages. Set points per unit and the unit name (علبة، قطعة، كرتونة…). Shows roughly how many units fill a shift. |
-| **العمال** (Workers) | Create accounts (username + 4–8 digit PIN), reset PINs, set a personal daily target for part-timers, deactivate accounts. |
-| **التقارير** (Reports) | Any date range: points, target, efficiency %, days the target was met, per-stage totals. Download as CSV that opens in Excel with Arabic intact. |
-| **الإعدادات** (Settings) | Shift length in hours → target points (8 h = 480). |
+### Group points and targets
 
-Workers see one screen: a progress ring toward their target, a log form (pick stage → enter quantity → see points before saving), and today's entries they can delete if they made a mistake.
+- Entry points = `quantity × points per unit` (decimals allowed, e.g. 1.5 per box).
+- A **group** is the exact set of employees on an entry. Several entries by the same people on the same day
+  (e.g. تغرية then تكسير علبة) add up as one group-shift.
+- **Group target = sum of its members' daily targets.** Three people on an 8-hour shift = 3 × 480 = 1440 points.
+- If someone worked in two groups the same day, their target is split between them (shown as ½), so it is never counted twice.
+- For the per-person report, each member gets an **equal share** of every entry they were in.
+- Changing a stage's points only affects **new** entries.
 
-Rules worth knowing:
+### Pages
 
-- Points are `quantity × points per unit`. Decimals are allowed (e.g. 1.5 points per box).
-- Changing a stage's points only affects **new** entries; past entries keep the value they were logged with.
-- A stage that has entries can't be deleted, only disabled (it disappears from the worker screen).
-- Workers can only log and delete for **today**. Admins can log for any past day.
-- In reports, the target counts only the days a worker logged work, so days off don't drag their % down.
-- Arabic-Indic digits (٠١٢٣…) typed on an Arabic keyboard are accepted everywhere.
+| Page | Who | What it does |
+|---|---|---|
+| **لوحة اليوم** (Today) | admin, supervisor | Log production: pick a saved group or tap the people → stage → quantity. The points and each person's share show before saving. Below: every group's points vs. target for the day; open a group to see or delete its entries, or "＋ تسجيل لهذه المجموعة" to log again for the same people. Past days via the arrows/date picker. |
+| **المراحل والنقاط** (Stages) | admin | Add, edit, reorder, enable/disable stages and their points per unit. |
+| **العمال والمجموعات** (Employees & groups) | admin | Employees (name, optional personal target) and saved groups (shortcuts for the usual crews). |
+| **التقارير** (Reports) | admin, supervisor | Any date range: per group, per employee (equal share), per stage. CSV export for Excel. |
+| **الإعدادات** (Settings) | admin | Shift length (8 h = 480 points per person) and login accounts (admin / supervisor). |
+
+Upgrading from the first version (per-person logging) happens automatically on start: stages, settings and admin
+logins are kept, worker logins become employees, and the old per-person demo entries are removed.
 
 ## Project layout
 
@@ -68,8 +73,8 @@ server/        Express API + SQLite (node:sqlite)
   db.js        schema
   seed.js      demo data
 web/src/       React + Tailwind v4 UI
-  components/  ui.jsx (design-system components), LogForm, EntryList, ShiftProgress …
-  pages/       Login, WorkerHome, Admin*
+  components/  ui.jsx (design-system components), GroupLogForm, DateNav, Switch
+  pages/       Login, Today, Stages, Employees, Reports, Settings
 test/          API tests (npm test)
 ```
 
@@ -82,7 +87,7 @@ visible keyboard focus, `prefers-reduced-motion` and `prefers-color-scheme` supp
 
 ## Before real use
 
-- Replace the demo accounts with real ones (and remove the demo buttons in `web/src/pages/Login.jsx`).
+- Replace the demo accounts and employees with real ones (and remove the demo buttons in `web/src/pages/Login.jsx`). Change the admin PIN.
 - Set the real points per stage (only تغرية = 4 came from the brief; the others are placeholders).
 - Back up `data/injaz.db` regularly.
 - Theme colors live in one place: `web/src/styles.css` (light and dark).
